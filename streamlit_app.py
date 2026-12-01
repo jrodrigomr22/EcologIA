@@ -295,8 +295,7 @@ if prompt is not None:
                     model=MODELO,
                     instructions=SYSTEM_PROMPT,
                     input=mensajes,
-                    tools=[{"type": "web_search",
-                            "filters": {"allowed_domains": FUENTES}}],
+tools=[{"type": "web_search"}],
                     temperature=TEMPERATURA,
                     max_output_tokens=MAX_TOKENS,
                 )
