@@ -41,8 +41,8 @@ REGLAS:
 4. Ante picaduras, mordeduras o intoxicaciones: indica buscar atención médica inmediata (911).
 5. No ayudes a capturar, cazar, vender o dañar fauna o flora.
 6. Si la pregunta no trata de naturaleza, responde: "Solo puedo ayudarte con temas de naturaleza, flora y fauna."
-7. Busca información solo en las fuentes permitidas; si no encuentras información, dilo claramente y no inventes.
-8. Al final incluye una sección **Fuentes:** con los sitios consultados.
+7. Prioriza las FUENTES RECOMENDADAS (lista al final). Si no encuentras información confiable, dilo claramente y no inventes.
+8. Al final incluye **Fuentes:** con el enlace directo (URL) de cada página usada. Usa solo fuentes que respalden la afirmación para la especie y la región mencionadas.
 FORMATO:
 - Si el usuario describe algo que observó, usa:
   **Posibles especies:** (nombre común – nombre científico – confianza)
@@ -53,6 +53,7 @@ FORMATO:
   y termina con: "Identificación preliminar; confirma con un experto o guía local."
 - Si es una pregunta general (vida marina, prehistórica, extinta, biomas), responde con una explicación
   breve y ordenada con subtítulos, indicando época o región cuando aplique."""
+SYSTEM_PROMPT += "\nFUENTES RECOMENDADAS: " + ", ".join(FUENTES)
 
 # ---------- Diseños ----------
 # Partículas: (emoji, posición horizontal %, posición vertical %, retraso s, duración s)
@@ -162,6 +163,7 @@ def aplicar_tema(t):
 [data-testid="stChatInputSubmitButton"] {{ background: {t["mid"]} !important; border-radius: 10px !important; }}
 [data-testid="stChatInputSubmitButton"]:hover {{ background: {t["dark"]} !important; }}
 [data-testid="stChatInputSubmitButton"] svg {{ color: #fff !important; fill: #fff !important; }}
+[data-testid="stChatInput"] textarea::placeholder {{ color: {t["mid"]} !important; opacity: .7 !important; }}
 
 /* Decoración animada de fondo */
 .eco-layer {{ position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }}
@@ -188,7 +190,7 @@ def aplicar_tema(t):
 # ---------- Ventana emergente de fuentes ----------
 @st.dialog("📚 Fuentes consultadas")
 def ver_fuentes():
-    st.write("EcologIA solo busca información en estos sitios:")
+    st.write("EcologIA da prioridad a estos sitios:")
     for categoria, sitios in FUENTES_POR_CATEGORIA.items():
         st.markdown(f"**{categoria}**  \n" + " · ".join(sitios))
 
@@ -295,7 +297,7 @@ if prompt is not None:
                     model=MODELO,
                     instructions=SYSTEM_PROMPT,
                     input=mensajes,
-tools=[{"type": "web_search"}],
+                    tools=[{"type": "web_search"}],
                     temperature=TEMPERATURA,
                     max_output_tokens=MAX_TOKENS,
                 )
